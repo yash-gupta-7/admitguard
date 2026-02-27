@@ -44,7 +44,16 @@ export const RULES = {
       { id: "GRAD_REQ", validate: (v) => !!v && !isNaN(v), message: "Graduation year required." }
     ],
     soft: [
-      { id: "GRAD_RANGE", validate: (v) => parseInt(v) >= 2015 && parseInt(v) <= 2025, message: "Graduation year should be between 2015 and 2025." }
+      {
+        id: "GRAD_RANGE",
+        validate: (v, formData, rules) => {
+          const year = parseInt(v);
+          const min = rules?.minGradYear || 2015;
+          const max = rules?.maxGradYear || 2025;
+          return year >= min && year <= max;
+        },
+        message: (rules) => `Graduation year should be between ${rules?.minGradYear || 2015} and ${rules?.maxGradYear || 2025}.`
+      }
     ]
   },
   scoreValue: {
@@ -54,16 +63,16 @@ export const RULES = {
     soft: [
       {
         id: "SCORE_MIN",
-        validate: (v, formData) => {
+        validate: (v, formData, rules) => {
           if (!v || isNaN(v)) return true;
           const val = parseFloat(v);
           if (formData.scoreType === "Percentage") {
-            return val >= 60;
+            return val >= (rules?.minPercentage || 60);
           } else {
-            return val >= 6.0;
+            return val >= (rules?.minCGPA || 6.0);
           }
         },
-        message: "Score below minimum requirements (60% or 6.0 CGPA)."
+        message: (rules) => `Score below minimum requirements (${rules?.minPercentage || 60}% or ${rules?.minCGPA || 6.0} CGPA).`
       }
     ]
   },

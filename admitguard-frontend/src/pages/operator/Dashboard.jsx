@@ -6,7 +6,7 @@ import { Card, CardContent } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
 import { Input } from "../../components/ui/Input";
 
-export default function OperatorDashboard() {
+export default function OperatorDashboard({ adminMode = false }) {
     const [applications, setApplications] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState("");
@@ -112,7 +112,7 @@ export default function OperatorDashboard() {
                                         </td>
                                         <td className="px-6 py-4 text-right">
                                             <Link
-                                                to={`/admin/application/${app._id}`}
+                                                to={adminMode ? `/admin/application/${app._id}` : `/op/application/${app._id}`}
                                                 className="inline-flex items-center justify-center p-2 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--primary))/10] hover:text-[hsl(var(--primary))] transition-colors"
                                             >
                                                 <ArrowRight size={16} />
@@ -146,7 +146,7 @@ function StatCard({ title, value, icon }) {
 }
 
 export function StatusBadge({ status }) {
-    if (status === "Auto-Approved" || status === "Approved") return <Badge variant="success">Approved</Badge>;
+    if (status === "Approved") return <Badge variant="success">Approved</Badge>;
     if (status === "Rejected") return <Badge variant="danger">Rejected</Badge>;
     if (status === "Manual Review") return <Badge variant="warning">Action Required</Badge>;
     return <Badge variant="pending">{status || "Pending"}</Badge>;

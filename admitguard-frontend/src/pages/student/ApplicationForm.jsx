@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { RULES } from "../../config/rules";
 import axios from "axios";
 import { User, Mail, Phone, Percent, AlertCircle, ShieldCheck, CheckCircle2, ChevronRight, LayoutDashboard, Send, Calendar, GraduationCap, FileText, CheckSquare, Award } from "lucide-react";
@@ -17,9 +17,17 @@ export default function ApplicationForm() {
   });
 
   const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
   const [rationale, setRationale] = useState("");
   const [exceptionCount, setExceptionCount] = useState(0);
   const [submitted, setSubmitted] = useState(false);
+  const [rules, setRules] = useState(null);
+
+  useEffect(() => {
+    axios.get("http://localhost:5002/api/rules")
+      .then(res => setRules(res.data))
+      .catch(err => console.error("Failed to fetch rules", err));
+  }, []);
 
   const validateField = (name, value, allData) => {
     let fieldErrors = [];
@@ -28,7 +36,7 @@ export default function ApplicationForm() {
 
     if (ruleSet.hard) {
       ruleSet.hard.forEach(rule => {
-        if (!rule.validate(value, allData)) {
+        if (!rule.validate(value, allData, rules)) {
           fieldErrors.push({ type: "hard", message: rule.message });
         }
       });
@@ -36,8 +44,9 @@ export default function ApplicationForm() {
 
     if (ruleSet.soft) {
       ruleSet.soft.forEach(rule => {
-        if (!rule.validate(value, allData)) {
-          fieldErrors.push({ type: "soft", message: rule.message });
+        if (!rule.validate(value, allData, rules)) {
+          const msg = typeof rule.message === "function" ? rule.message(rules) : rule.message;
+          fieldErrors.push({ type: "soft", message: msg });
         }
       });
     }
@@ -49,6 +58,7 @@ export default function ApplicationForm() {
     const { name, value } = e.target;
     const updatedData = { ...formData, [name]: value };
     setFormData(updatedData);
+    setTouched(prev => ({ ...prev, [name]: true }));
 
     const newErrors = {};
     let totalSoft = 0;
@@ -64,6 +74,9 @@ export default function ApplicationForm() {
   };
 
   const handleSubmit = async () => {
+    const allTouched = Object.keys(formData).reduce((acc, curr) => ({ ...acc, [curr]: true }), {});
+    setTouched(allTouched);
+
     let hasHardError = false;
     let softList = [];
 
@@ -131,7 +144,7 @@ export default function ApplicationForm() {
                 fullName: "", email: "", phone: "", dob: "", qualification: "",
                 graduationYear: "", scoreType: "Percentage", scoreValue: "", aadhaar: ""
               });
-              setSubmitted(false); setExceptionCount(0); setRationale(""); setErrors({});
+              setSubmitted(false); setExceptionCount(0); setRationale(""); setErrors({}); setTouched({});
             }}
             className="w-full bg-[hsl(var(--primary))] text-white py-3 px-4 rounded-xl font-medium shadow hover:opacity-90 transition-opacity"
           >
@@ -159,18 +172,18 @@ export default function ApplicationForm() {
       <div className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-3xl p-6 md:p-10 shadow-sm relative overflow-hidden">
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <InputField icon={<User size={18} />} label="Full Name" name="fullName" placeholder="Jane Doe" value={formData.fullName} onChange={handleChange} errors={errors.fullName} />
-            <InputField icon={<Mail size={18} />} label="Email Address" name="email" type="email" placeholder="jane.doe@example.com" value={formData.email} onChange={handleChange} errors={errors.email} />
-            <InputField icon={<Phone size={18} />} label="Phone Number" name="phone" placeholder="9876543210" value={formData.phone} onChange={handleChange} errors={errors.phone} />
-            <InputField icon={<Calendar size={18} />} label="Date of Birth" name="dob" type="date" value={formData.dob} onChange={handleChange} errors={errors.dob} />
-            <InputField icon={<User size={18} />} label="Aadhaar Number" name="aadhaar" placeholder="123456789012" value={formData.aadhaar} onChange={handleChange} errors={errors.aadhaar} />
+            <InputField icon={<User size={18} />} label="Full Name" name="fullName" placeholder="Jane Doe" value={formData.fullName} onChange={handleChange} errors={touched.fullName ? errors.fullName : []} />
+            <InputField icon={<Mail size={18} />} label="Email Address" name="email" type="email" placeholder="jane.doe@example.com" value={formData.email} onChange={handleChange} errors={touched.email ? errors.email : []} />
+            <InputField icon={<Phone size={18} />} label="Phone Number" name="phone" placeholder="9876543210" value={formData.phone} onChange={handleChange} errors={touched.phone ? errors.phone : []} />
+            <InputField icon={<Calendar size={18} />} label="Date of Birth" name="dob" type="date" value={formData.dob} onChange={handleChange} errors={touched.dob ? errors.dob : []} />
+            <InputField icon={<User size={18} />} label="Aadhaar Number" name="aadhaar" placeholder="123456789012" value={formData.aadhaar} onChange={handleChange} errors={touched.aadhaar ? errors.aadhaar : []} />
 
             <div className="md:col-span-2 mt-4 pt-4 border-t border-[hsl(var(--border))]"><h3 className="font-semibold text-lg">Academic History</h3></div>
 
-            <SelectField icon={<GraduationCap size={18} />} label="Highest Qualification" name="qualification" options={["B.Tech", "B.E.", "B.Sc", "BCA", "M.Tech", "M.Sc", "MCA", "MBA"]} value={formData.qualification} onChange={handleChange} errors={errors.qualification} />
-            <InputField icon={<Calendar size={18} />} label="Graduation Year" name="graduationYear" type="number" placeholder="2023" value={formData.graduationYear} onChange={handleChange} errors={errors.graduationYear} />
-            <SelectField icon={<Percent size={18} />} label="Score Type" name="scoreType" options={["Percentage", "CGPA"]} value={formData.scoreType} onChange={handleChange} errors={errors.scoreType} />
-            <InputField icon={<Award size={18} />} label={`Score Value`} name="scoreValue" type="number" step="0.1" placeholder={formData.scoreType === "Percentage" ? "85" : "8.5"} value={formData.scoreValue} onChange={handleChange} errors={errors.scoreValue} />
+            <SelectField icon={<GraduationCap size={18} />} label="Highest Qualification" name="qualification" options={["B.Tech", "B.E.", "B.Sc", "BCA", "M.Tech", "M.Sc", "MCA", "MBA"]} value={formData.qualification} onChange={handleChange} errors={touched.qualification ? errors.qualification : []} />
+            <InputField icon={<Calendar size={18} />} label="Graduation Year" name="graduationYear" type="number" placeholder="2023" value={formData.graduationYear} onChange={handleChange} errors={touched.graduationYear ? errors.graduationYear : []} />
+            <SelectField icon={<Percent size={18} />} label="Score Type" name="scoreType" options={["Percentage", "CGPA"]} value={formData.scoreType} onChange={handleChange} errors={touched.scoreType ? errors.scoreType : []} />
+            <InputField icon={<Award size={18} />} label={`Score Value`} name="scoreValue" type="number" step="0.1" placeholder={formData.scoreType === "Percentage" ? "85" : "8.5"} value={formData.scoreValue} onChange={handleChange} errors={touched.scoreValue ? errors.scoreValue : []} />
           </div>
 
           <div className={`transition-all duration-300 overflow-hidden ${exceptionCount > 0 ? "max-h-64 opacity-100 mt-6" : "max-h-0 opacity-0 mt-0"}`}>

@@ -39,7 +39,7 @@ const applicationSchema = new mongoose.Schema({
 
   finalStatus: {
     type: String,
-    enum: ["Pending", "Auto-Approved", "Manual Review", "Rejected"],
+    enum: ["Pending", "Approved", "Manual Review", "Rejected"],
     default: "Pending"
   },
 

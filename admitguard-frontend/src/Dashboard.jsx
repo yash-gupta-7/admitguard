@@ -8,7 +8,7 @@ function Dashboard({ onBack }) {
 
   useEffect(() => {
     axios
-      .get("http://localhost:5001/api/applications")
+      .get("http://localhost:5002/api/applications")
       .then(res => {
         setApplications(res.data);
         setLoading(false);
@@ -152,10 +152,10 @@ function StatCard({ label, value, icon, color }) {
 }
 
 function StatusBadge({ status }) {
-  if (status === "Auto-Approved") {
+  if (status === "Approved") {
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold border border-emerald-200">
-        <CheckCircle2 size={14} /> Auto-Approved
+        <CheckCircle2 size={14} /> Approved
       </span>
     );
   }

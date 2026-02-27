@@ -3,11 +3,18 @@ import { Moon, Sun, LogIn } from "lucide-react";
 import { useState, useEffect } from "react";
 
 export function PublicLayout() {
-    const [isDark, setIsDark] = useState(false);
+    const [isDark, setIsDark] = useState(() => {
+        return localStorage.getItem("admitguard_theme") === "dark";
+    });
 
     useEffect(() => {
-        if (isDark) document.documentElement.classList.add("dark");
-        else document.documentElement.classList.remove("dark");
+        if (isDark) {
+            document.documentElement.classList.add("dark");
+            localStorage.setItem("admitguard_theme", "dark");
+        } else {
+            document.documentElement.classList.remove("dark");
+            localStorage.setItem("admitguard_theme", "light");
+        }
     }, [isDark]);
 
     return (

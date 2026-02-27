@@ -23,10 +23,7 @@ exports.createApplication = async (req, res) => {
       });
     }
 
-    let finalStatus = "Auto-Approved";
-    if (exceptionCount > 2) {
-      finalStatus = "Manual Review";
-    }
+    let finalStatus = exceptionCount > 0 ? "Manual Review" : "Approved";
 
     const newApplication = new Application({
       fullName, email, phone, dob, qualification, graduationYear,
@@ -57,10 +54,29 @@ exports.getApplications = async (req, res) => {
   }
 };
 
+// Get Single Application
+exports.getApplicationById = async (req, res) => {
+  try {
+    const application = await Application.findById(req.params.id);
+    if (!application) {
+      return res.status(404).json({ message: "Application not found" });
+    }
+    res.json(application);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
 // Review Application
 exports.reviewApplication = async (req, res) => {
   try {
-    const { finalStatus, operatorRemarks } = req.body;
+    const {
+      finalStatus,
+      operatorRemarks,
+      screeningScore,
+      interviewStatus,
+      offerSent
+    } = req.body;
 
     const application = await Application.findById(req.params.id);
 
@@ -68,8 +84,22 @@ exports.reviewApplication = async (req, res) => {
       return res.status(404).json({ message: "Application not found" });
     }
 
-    application.finalStatus = finalStatus;
-    application.operatorRemarks = operatorRemarks || "";
+    if (finalStatus === "Approved") {
+      // Check if current or incoming interviewStatus is 'Cleared'
+      const currentInterviewStatus = interviewStatus || application.interviewStatus;
+      if (currentInterviewStatus !== "Cleared") {
+        return res.status(400).json({
+          message: "Application can only be approved if the interview is cleared."
+        });
+      }
+    }
+
+    if (finalStatus) application.finalStatus = finalStatus;
+    if (operatorRemarks !== undefined) application.operatorRemarks = operatorRemarks;
+    if (screeningScore !== undefined) application.screeningScore = screeningScore;
+    if (interviewStatus) application.interviewStatus = interviewStatus;
+    if (offerSent) application.offerSent = offerSent;
+
     application.reviewedAt = new Date();
 
     const updatedApplication = await application.save();
