@@ -84,7 +84,7 @@ function Dashboard({ onBack }) {
                   <tr className="bg-gray-50/80 text-gray-500 text-xs uppercase tracking-wider">
                     <th className="py-4 px-6 font-semibold">Applicant</th>
                     <th className="py-4 px-6 font-semibold">Contact</th>
-                    <th className="py-4 px-6 font-semibold text-center">Marks</th>
+                    <th className="py-4 px-6 font-semibold text-center">Score</th>
                     <th className="py-4 px-6 font-semibold text-center">Exceptions</th>
                     <th className="py-4 px-6 font-semibold">Status</th>
                   </tr>
@@ -94,7 +94,7 @@ function Dashboard({ onBack }) {
                     <tr key={app._id} className="hover:bg-gray-50/50 transition-colors">
                       <td className="py-4 px-6">
                         <div className="font-semibold text-gray-900">{app.fullName}</div>
-                        <div className="text-xs text-gray-500 mt-0.5">{app._id?.slice(-8)}</div>
+                        <div className="text-xs text-gray-500 mt-0.5">{app.qualification} - {app.graduationYear}</div>
                       </td>
                       <td className="py-4 px-6">
                         <div className="text-gray-600">{app.email}</div>
@@ -102,8 +102,8 @@ function Dashboard({ onBack }) {
                       </td>
                       <td className="py-4 px-6 text-center">
                         <span className="inline-flex items-center justify-center font-medium
-                          bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full text-xs">
-                          {app.marksPercentage}%
+                          bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full text-xs" title={`${app.scoreType}`}>
+                          {app.scoreValue}{app.scoreType === "Percentage" ? "%" : " CGPA"}
                         </span>
                       </td>
                       <td className="py-4 px-6 text-center">

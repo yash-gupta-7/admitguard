@@ -1,7 +1,9 @@
 const express = require("express");
 const mongoose = require("mongoose");
+const cors = require("cors");
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 
 mongoose.connect("mongodb://127.0.0.1:27017/admitguard_db")
@@ -15,7 +17,7 @@ app.get("/api", (req, res) => {
 const applicationRoutes = require("./routes/applicationRoutes");
 app.use("/api/applications", applicationRoutes);
 
-const PORT = 5001;
+const PORT = 5002;
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);

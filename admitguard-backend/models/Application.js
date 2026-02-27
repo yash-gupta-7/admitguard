@@ -1,10 +1,18 @@
 const mongoose = require("mongoose");
 
 const applicationSchema = new mongoose.Schema({
-  fullName: String,
-  email: String,
-  phone: String,
-  marksPercentage: Number,
+  fullName: { type: String, required: true },
+  email: { type: String, required: true, unique: true },
+  phone: { type: String, required: true },
+  dob: { type: Date, required: true },
+  qualification: { type: String, required: true },
+  graduationYear: { type: Number, required: true },
+  scoreType: { type: String, enum: ["Percentage", "CGPA"], required: true },
+  scoreValue: { type: Number, required: true },
+  screeningScore: { type: Number, required: true },
+  interviewStatus: { type: String, required: true },
+  aadhaar: { type: String, required: true },
+  offerSent: { type: String, enum: ["Yes", "No"], required: true },
 
   // Rule Engine Fields
   exceptions: [
@@ -26,18 +34,12 @@ const applicationSchema = new mongoose.Schema({
 
   ruleVersion: {
     type: String,
-    default: "v1"
-  },
-
-  eligibilityStatus: {
-    type: String,
-    enum: ["Eligible", "Not Eligible"],
-    default: "Eligible"
+    default: "v2"
   },
 
   finalStatus: {
     type: String,
-    enum: ["Pending", "Approved", "Rejected"],
+    enum: ["Pending", "Auto-Approved", "Manual Review", "Rejected"],
     default: "Pending"
   },
 

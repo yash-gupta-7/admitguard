@@ -4,12 +4,9 @@ const Application = require("../models/Application");
 exports.createApplication = async (req, res) => {
   try {
     const {
-      fullName,
-      email,
-      phone,
-      marksPercentage,
-      exceptions = [],
-      rationale
+      fullName, email, phone, dob, qualification, graduationYear,
+      scoreType, scoreValue, screeningScore, interviewStatus,
+      aadhaar, offerSent, exceptions = [], rationale
     } = req.body;
 
     const exceptionCount = exceptions.length;
@@ -20,18 +17,22 @@ exports.createApplication = async (req, res) => {
       });
     }
 
-    const eligibilityStatus =
-      marksPercentage >= 50 ? "Eligible" : "Not Eligible";
+    if (interviewStatus === "Rejected") {
+      return res.status(400).json({
+        message: "Application blocked: Interview Status is Rejected"
+      });
+    }
+
+    let finalStatus = "Auto-Approved";
+    if (exceptionCount > 2) {
+      finalStatus = "Manual Review";
+    }
 
     const newApplication = new Application({
-      fullName,
-      email,
-      phone,
-      marksPercentage,
-      exceptions,
-      exceptionCount,
-      rationale,
-      eligibilityStatus
+      fullName, email, phone, dob, qualification, graduationYear,
+      scoreType, scoreValue, screeningScore, interviewStatus,
+      aadhaar, offerSent, exceptions, exceptionCount, rationale,
+      finalStatus
     });
 
     const savedApplication = await newApplication.save();
@@ -39,6 +40,9 @@ exports.createApplication = async (req, res) => {
     res.status(201).json(savedApplication);
 
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({ error: "Email must be unique. Duplicate entry found." });
+    }
     res.status(400).json({ error: error.message });
   }
 };
